@@ -15,14 +15,11 @@ This project is primarily focused on a robust, secure, and scalable backend arch
  - git
  - github
  - github desktop
- - visual studio code
- - html
- - css
- - js
  - visual studio
  - c#
  - .NET
  - ASP.NET
+ - EF
  - Postgresql
  - pgadmin4
  - swagger
