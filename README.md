@@ -22,8 +22,8 @@ This project is primarily focused on a robust, secure, and scalable backend arch
  - .NET
  - ASP.NET
  - EF
- - Otp.NET
- - QRCoder
+ - Otp.NET(1.4.1)
+ - QRCoder(1.8.0)
  ### Database
  - Postgresql
  - pgadmin4
