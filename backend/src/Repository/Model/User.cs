@@ -21,6 +21,7 @@ namespace Repository.Model
         [Required]
         [MaxLength(255)]
         public string Password { get; set; }
+        public string? TwoFactorSecret { get; set; }
 
         [Required]
         [MaxLength(200)]

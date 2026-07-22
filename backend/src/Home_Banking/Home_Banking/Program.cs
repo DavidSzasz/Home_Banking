@@ -20,6 +20,8 @@ builder.Services.AddDbContext<HomeBankingDbContext>(options =>
     options.UseNpgsql(Environment.GetEnvironmentVariable("HomeBankingDb"));
 });
 
+builder.Services.AddScoped<TwooFA>();
+
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.

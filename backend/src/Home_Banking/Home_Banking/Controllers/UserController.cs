@@ -1,20 +1,25 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using Repository.Data;
 using Repository.Model;
+using Services;
 
 namespace Home_Banking.Controllers
 {
-    [Route("user/[conroller]")]
+    [Route("user/[controller]")]
     [ApiController]
     public class UserController : ControllerBase
     {
-        private readonly HomeBankingDbContext _context; 
+        //DI
+        private readonly HomeBankingDbContext _context;
+        private readonly TwooFA _TwooFA;
 
-        public UserController(HomeBankingDbContext context)
+        public UserController(HomeBankingDbContext context, TwooFA twoFA)
         {
             _context = context;
+            _TwooFA = twoFA;
         }
 
+        //Get User by Id
         [HttpGet("{id}")]
         public async Task<ActionResult<User>> GetUserById(int id)
         {
@@ -26,6 +31,7 @@ namespace Home_Banking.Controllers
             return Ok(user);
         }
 
+        //Create User
         [HttpPost]
         public async Task<ActionResult<User>> CreateUser(User createNewUser)
         {
@@ -33,6 +39,8 @@ namespace Home_Banking.Controllers
             {
                 return BadRequest();
             }
+
+            createNewUser.TwoFactorSecret = _TwooFA.GenerateTotp();
 
             _context.User.Add(createNewUser);
             await _context.SaveChangesAsync();
