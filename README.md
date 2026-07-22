@@ -12,14 +12,19 @@ This project is primarily focused on a robust, secure, and scalable backend arch
 ---
 
 ## Tools
+ ### Cersion controll
  - git
  - github
  - github desktop
+ ### Backend
  - visual studio
  - c#
  - .NET
  - ASP.NET
  - EF
+ - Otp.NET
+ - QRCoder
+ ### Database
  - Postgresql
  - pgadmin4
  - swagger
