@@ -1,0 +1,23 @@
+# Goal
+
+Implement the business logic into the backend, separated from API.
+
+# Process
+
+### 1.Authentication
+* `2fa`(TOTP - Google Authenticator)
+* Require `re-authentication` after a 5-minute period of inactivity.
+
+### 2.Authorization
+* `Admin` or `User`.
+* User actions and user access.
+
+### 3.Tranzactions and verification
+* 
+* 
+
+### 4. 
+*  ``  ``  
+* ``
+### 5. 
+
