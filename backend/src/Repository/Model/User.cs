@@ -28,7 +28,7 @@ namespace Repository.Model
         public string FullName { get; set; }
 
         [Required]
-        public DateTime BirthDate { get; set; }
+        public DateOnly BirthDate { get; set; }
 
         [Required]
         [MaxLength(150)]

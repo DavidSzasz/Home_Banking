@@ -1,11 +1,12 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using OtpNet;
 using Repository.Data;
 using Repository.Model;
 using Services;
 
 namespace Home_Banking.Controllers
 {
-    [Route("user/[controller]")]
+    [Route("[controller]")]
     [ApiController]
     public class UserController : ControllerBase
     {
@@ -20,7 +21,7 @@ namespace Home_Banking.Controllers
         }
 
         //Get User by Id
-        [HttpGet("{id}")]
+        [HttpGet("userByID/{id}")]
         public async Task<ActionResult<User>> GetUserById(int id)
         {
             var user = await _context.User.FindAsync(id);
@@ -45,6 +46,21 @@ namespace Home_Banking.Controllers
             _context.User.Add(createNewUser);
             await _context.SaveChangesAsync();
             return CreatedAtAction(nameof(GetUserById), new {id = createNewUser.Id}, createNewUser);
+        }
+
+        //Get QR code
+        [HttpGet("qr/{id}")]
+        public async Task<IActionResult> GetQrCode(int id)
+        {
+            var user = await _context.User.FindAsync(id);
+            if(user == null)
+            {
+                return NotFound();
+            }
+
+            byte[] qrCode = _TwooFA.GenerateQrCode(user.TwoFactorSecret, user.Username);
+
+            return File(qrCode, "image/png");
         }
     }
 }

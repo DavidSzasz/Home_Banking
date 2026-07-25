@@ -1,4 +1,23 @@
-@roote = http://localhost:5159
+@roote = 
 
 
 ###
+GET {{roote}}/user/userByID/2
+Accept: application/json
+
+###
+POST {{roote}}/user
+Content-type: application/json
+{
+  "Username" : "Test_username",
+  "Password" : "1234",
+  "FullName" : "Test Fullname",
+  "BirthDate" : "2000-07-25",
+  "BirthAddress" : "Budapest",
+  "Nationality": "Hungary",
+  "MotherName": "Mother Fullname"
+}
+
+###
+GET {{roote}}/user/qr/2
+Accept: application/json
