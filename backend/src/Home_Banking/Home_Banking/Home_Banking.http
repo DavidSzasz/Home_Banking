@@ -6,14 +6,14 @@ GET {{roote}}/user/userByID/2
 Accept: application/json
 
 ### Registration
-POST {{roote}}/user
+POST {{roote}}/user/registration
 Content-type: application/json
 {
-  "Username" : "Test_username",
-  "Password" : "1234",
-  "FullName" : "Test Fullname",
-  "BirthDate" : "2000-07-25",
-  "BirthAddress" : "Budapest",
+  "Username" : "Test_2_username",
+  "PasswordHash" : "my1.password",
+  "FullName" : "Second Test",
+  "BirthDate" : "2003-10-02",
+  "BirthAddress" : "Szeged",
   "Nationality": "Hungary",
   "MotherName": "Mother Fullname"
 }

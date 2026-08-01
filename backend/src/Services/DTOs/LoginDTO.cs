@@ -1,6 +1,4 @@
-﻿
-
-namespace Services
+﻿namespace Services.DTOs
 {
     public class LoginDTO
     {

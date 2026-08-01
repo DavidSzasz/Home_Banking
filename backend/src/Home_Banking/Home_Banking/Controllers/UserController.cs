@@ -1,10 +1,10 @@
 ﻿using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using OtpNet;
 using Repository.Data;
 using Repository.Model;
 using Services;
+using Services.DTOs;
 
 namespace Home_Banking.Controllers
 {
@@ -15,13 +15,13 @@ namespace Home_Banking.Controllers
         //DI
         private readonly HomeBankingDbContext _context;
         private readonly TwooFA _TwooFA;
-        private readonly IPasswordHasher<User> _passwordHasher;
+        private readonly PasswordHasher _hash;
 
-        public UserController(HomeBankingDbContext context, TwooFA twoFA, IPasswordHasher<User> passwordHasher)
+        public UserController(HomeBankingDbContext context, TwooFA twoFA, PasswordHasher hash)
         {
             _context = context;
             _TwooFA = twoFA;
-            _passwordHasher = passwordHasher;
+            _hash = hash;
         }
 
         //Get User by Id
@@ -37,15 +37,31 @@ namespace Home_Banking.Controllers
         }
 
         //Create User
-        [HttpPost]
-        public async Task<ActionResult<User>> CreateUser(User createNewUser)
+        [HttpPost("registration")]
+        public async Task<ActionResult<User>> CreateUser([FromBody] RegisterDTO registration)
         {
-            if(createNewUser == null)
+            if(registration == null)
             {
                 return BadRequest();
             }
 
-            createNewUser.TwoFactorSecret = _TwooFA.GenerateBase32SecretKey();
+            bool userExists = await _context.User.AnyAsync(u => u.Username == registration.Username);
+            if (userExists)
+            {
+                return BadRequest(new { message = "Username is already taken." });
+            }
+
+            var createNewUser = new User
+            {
+                Username = registration.Username,
+                PasswordHash = _hash.Hash(registration.Password),
+                TwoFactorSecret = _TwooFA.GenerateBase32SecretKey(),
+                FullName = registration.FullName,
+                BirthDate = registration.BirthDate,
+                BirthAddress = registration.BirthAddress,
+                Nationality = registration.Nationality,
+                MotherName = registration.MotherName
+            };
 
             _context.User.Add(createNewUser);
             await _context.SaveChangesAsync();
@@ -80,14 +96,14 @@ namespace Home_Banking.Controllers
             }
 
             //verify the hashed password
-            var userPassword = _passwordHasher.VerifyHashedPassword(user, user.PasswordHash, login.Password);
-            if(userPassword == PasswordVerificationResult.Failed)
+            bool passwordIsValid = _hash.VerifyHashedPassword(login.Password, user.PasswordHash);
+            if(!passwordIsValid)
             {
                 return BadRequest(new {errorCode = 401, message = "Invalid username or password"});
             }
 
             //Verify the Totp
-            var isValidTotp = _TwooFA.ValidateOtp(login.Username, login.TwoFactorSecret, login.SixDigitCode);
+            bool isValidTotp = _TwooFA.ValidateOtp(login.Username, login.TwoFactorSecret, login.SixDigitCode);
             if (!isValidTotp)
             {
                 return BadRequest(new { error = 401, message = "Invalid 2fa code." });
