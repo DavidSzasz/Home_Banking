@@ -20,6 +20,7 @@ builder.Services.AddDbContext<HomeBankingDbContext>(options =>
     options.UseNpgsql(Environment.GetEnvironmentVariable("HomeBankingDb"));
 });
 
+builder.Services.AddScoped<PasswordHasher>();
 builder.Services.AddScoped<TwooFA>();
 
 var app = builder.Build();

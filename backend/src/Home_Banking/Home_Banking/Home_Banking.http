@@ -2,7 +2,7 @@
 
 
 ### Get user by id
-GET {{roote}}/user/userByID/2
+GET {{roote}}/user/userByID/3
 Accept: application/json
 
 ### Registration
@@ -10,7 +10,7 @@ POST {{roote}}/user/registration
 Content-type: application/json
 {
   "Username" : "Test_2_username",
-  "PasswordHash" : "my1.password",
+  "Password" : "my1.password",
   "FullName" : "Second Test",
   "BirthDate" : "2003-10-02",
   "BirthAddress" : "Szeged",
