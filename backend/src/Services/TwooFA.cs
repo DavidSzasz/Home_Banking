@@ -1,10 +1,16 @@
-﻿using OtpNet;
+﻿using Microsoft.EntityFrameworkCore;
+using OtpNet;
 using QRCoder;
+using Repository.Data;
+using Repository.Model;
+using System.Threading.Tasks;
 
 namespace Services
 {
     public class TwooFA
     {
+        private readonly HomeBankingDbContext _context;
+
         //Application name
         public string Issuer = "HomeBanking";
 
@@ -14,7 +20,7 @@ namespace Services
         }
 
         // Base32 Secret Key generation
-        public string GenerateTotp()
+        public string GenerateBase32SecretKey()
         {
             //binery
             byte[] SecretKey = KeyGeneration.GenerateRandomKey();
@@ -38,6 +44,18 @@ namespace Services
             byte[] qrCodeImage = qrCode.GetGraphic(10);
 
             return qrCodeImage;
+        }
+
+        //Totp Validation
+        public bool ValidateOtp(string username, string TwoFactorSecret, string sixDigitCode)
+        {
+            var totp = new Totp(Base32Encoding.ToBytes(TwoFactorSecret));
+
+            bool isValid = totp.VerifyTotp(sixDigitCode,
+                out var timeStepMatched,
+                VerificationWindow.RfcSpecifiedNetworkDelay);
+
+            return isValid;
         }
     }
 }

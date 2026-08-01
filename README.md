@@ -7,8 +7,6 @@ This project is primarily focused on a robust, secure, and scalable backend arch
 
 ## Demonstration
 
-
-
 ---
 
 ## Tools

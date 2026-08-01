@@ -1,11 +1,11 @@
-@roote = 
+@roote = https://localhost:7261
 
 
-###
+### Get user by id
 GET {{roote}}/user/userByID/2
 Accept: application/json
 
-###
+### Registration
 POST {{roote}}/user
 Content-type: application/json
 {
@@ -18,6 +18,6 @@ Content-type: application/json
   "MotherName": "Mother Fullname"
 }
 
-###
+### Get QR code for authentication
 GET {{roote}}/user/qr/2
 Accept: application/json

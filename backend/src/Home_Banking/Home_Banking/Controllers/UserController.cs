@@ -1,4 +1,6 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using OtpNet;
 using Repository.Data;
 using Repository.Model;
@@ -13,11 +15,13 @@ namespace Home_Banking.Controllers
         //DI
         private readonly HomeBankingDbContext _context;
         private readonly TwooFA _TwooFA;
+        private readonly IPasswordHasher<User> _passwordHasher;
 
-        public UserController(HomeBankingDbContext context, TwooFA twoFA)
+        public UserController(HomeBankingDbContext context, TwooFA twoFA, IPasswordHasher<User> passwordHasher)
         {
             _context = context;
             _TwooFA = twoFA;
+            _passwordHasher = passwordHasher;
         }
 
         //Get User by Id
@@ -41,7 +45,7 @@ namespace Home_Banking.Controllers
                 return BadRequest();
             }
 
-            createNewUser.TwoFactorSecret = _TwooFA.GenerateTotp();
+            createNewUser.TwoFactorSecret = _TwooFA.GenerateBase32SecretKey();
 
             _context.User.Add(createNewUser);
             await _context.SaveChangesAsync();
@@ -62,5 +66,35 @@ namespace Home_Banking.Controllers
 
             return File(qrCode, "image/png");
         }
+
+        //Login
+        [HttpPost("login")]
+        public async Task<ActionResult> Login([FromBody] LoginDTO login)
+        {
+            var user = await _context.User.FirstOrDefaultAsync(u => u.Username == login.Username);
+
+            //Verify the username
+            if (user == null)
+            {
+                return BadRequest(new { errorCode = 401, message = "Invalid username or password." });
+            }
+
+            //verify the hashed password
+            var userPassword = _passwordHasher.VerifyHashedPassword(user, user.PasswordHash, login.Password);
+            if(userPassword == PasswordVerificationResult.Failed)
+            {
+                return BadRequest(new {errorCode = 401, message = "Invalid username or password"});
+            }
+
+            //Verify the Totp
+            var isValidTotp = _TwooFA.ValidateOtp(login.Username, login.TwoFactorSecret, login.SixDigitCode);
+            if (!isValidTotp)
+            {
+                return BadRequest(new { error = 401, message = "Invalid 2fa code." });
+            }
+
+            return Ok(new {message = "Login successful."});
+        }
+
     }
 }
