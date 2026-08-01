@@ -19,5 +19,14 @@ Content-type: application/json
 }
 
 ### Get QR code for authentication
-GET {{roote}}/user/qr/2
+GET {{roote}}/user/qr/3
 Accept: application/json
+
+### Login
+POST {{roote}}/user/login
+Content-type: application/json
+{
+   "Username" : "Test_2_username",
+   "Password" : "my1.password",
+   "SixDigitCode" : "401286"
+}

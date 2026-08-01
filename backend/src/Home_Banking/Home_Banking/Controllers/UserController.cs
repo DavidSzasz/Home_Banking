@@ -103,7 +103,7 @@ namespace Home_Banking.Controllers
             }
 
             //Verify the Totp
-            bool isValidTotp = _TwooFA.ValidateOtp(login.Username, login.TwoFactorSecret, login.SixDigitCode);
+            bool isValidTotp = _TwooFA.ValidateOtp(login.Username, user.TwoFactorSecret, login.SixDigitCode);
             if (!isValidTotp)
             {
                 return BadRequest(new { error = 401, message = "Invalid 2fa code." });
