@@ -287,5 +287,17 @@ namespace Services
             return (number[9] - '0') == checkDigit;
         }
 
+
+        //Phone
+        public bool IsValidPhoneNumber(string number)
+        {
+            if (string.IsNullOrWhiteSpace(number))
+            {
+                return false;
+            }
+
+            string pattern = @"^\+?[0-9\s\-\(\)]{7,15}$";
+            return Regex.IsMatch(number, pattern);
+        }
     }
 }

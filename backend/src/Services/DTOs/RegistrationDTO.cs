@@ -56,10 +56,10 @@ namespace Services.DTOs
         //public string TaxIdentificationNumber { get; set; }
 
 
-        ////Phone
-        //[Required]
-        //[MaxLength(150)]
-        //public string PhoneNumber { get; set; }
+        //phone
+        [Required]
+        [MaxLength(150)]
+        public string PhoneNumber { get; set; }
 
 
         ////ResidentialAddress

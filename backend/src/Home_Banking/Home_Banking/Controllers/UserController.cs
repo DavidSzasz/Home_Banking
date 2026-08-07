@@ -81,6 +81,9 @@ namespace Home_Banking.Controllers
                 MotherName = registration.Mothername
             };
 
+            _context.User.Add(NewUser);
+            await _context.SaveChangesAsync();
+
             #region//Email validation
             if (!_registrationReq.IsValidEmail(registration.EmailAddress))
                 return BadRequest(new { message = "The email is not valid." });
@@ -92,8 +95,10 @@ namespace Home_Banking.Controllers
                 UserId = NewUser.Id
             };
 
-            //The official Documents are overly confidential
-            #region//OfficialDocument validation
+            _context.Email.Add(NewEmail);
+            await _context.SaveChangesAsync();
+
+            #region//OfficialDocument validation - The official Documents are overly confidential!!!
             //if (!_registrationReq.IsValidIdentityCard(registration.IdentityCard))
             //    return BadRequest(new { message = "The identity card is not valid." });
             //if (!_registrationReq.IsValidPassportNumber(registration.IdentityCard))
@@ -113,34 +118,34 @@ namespace Home_Banking.Controllers
                 TaxIdentificationNumber = registration.TaxIdentificationNumber,
                 UserId = NewUser.Id
             };
+
+            _context.OfficialDocument.Add(NewOfficialDocument);
+            await _context.SaveChangesAsync();
             */
 
+            #region//PhoneNumber validation
+            if (!_registrationReq.IsValidPhoneNumber(registration.PhoneNumber))
+                return BadRequest(new { message = "The phone number is not valid." });
+            #endregion
 
             var NewPhone = new Phone
             {
-
+                PhoneNumber = registration.PhoneNumber,
+                UserId = NewUser.Id
             };
 
-
+            _context.Phone.Add(NewPhone);
+            await _context.SaveChangesAsync();
 
             var NewResidentialAddress = new ResidentialAddress
             {
 
             };
 
-            #region // Saving data into database
-            _context.User.Add(NewUser);
-            await _context.SaveChangesAsync();
-            _context.Email.Add(NewEmail);
-            await _context.SaveChangesAsync();
-            //_context.OfficialDocument.Add(NewOfficialDocument);
-            //await _context.SaveChangesAsync();
-            _context.Phone.Add(NewPhone);
-            await _context.SaveChangesAsync();
             _context.ResidentialAddress.Add(NewResidentialAddress);
             await _context.SaveChangesAsync();
+
             return CreatedAtAction(nameof(GetUserById), new {id = NewUser.Id}, NewUser);
-            #endregion
         }
 
         //Get QR code
