@@ -1,9 +1,6 @@
-﻿using Microsoft.EntityFrameworkCore;
-using OtpNet;
+﻿using OtpNet;
 using QRCoder;
 using Repository.Data;
-using Repository.Model;
-using System.Threading.Tasks;
 
 namespace Services
 {

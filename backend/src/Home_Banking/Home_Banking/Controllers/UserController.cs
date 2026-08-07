@@ -25,7 +25,7 @@ namespace Home_Banking.Controllers
         }
 
         //Get User by Id
-        [HttpGet("userByID/{id}")]
+        [HttpGet("userById/{id}")]
         public async Task<ActionResult<User>> GetUserById(int id)
         {
             var user = await _context.User.FindAsync(id);

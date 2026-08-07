@@ -1,9 +1,7 @@
-using Microsoft.EntityFrameworkCore.Metadata.Internal;
-using Repository;
 using Services;
 using Repository.Data;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.Configuration;
+
 
 DotNetEnv.Env.Load(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, ".env"));
 
@@ -22,6 +20,7 @@ builder.Services.AddDbContext<HomeBankingDbContext>(options =>
 
 builder.Services.AddScoped<PasswordHasher>();
 builder.Services.AddScoped<TwooFA>();
+builder.Services.AddScoped<RegistrationReq>();
 
 var app = builder.Build();
 

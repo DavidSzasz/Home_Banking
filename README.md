@@ -24,10 +24,72 @@ This project is primarily focused on a robust, secure, and scalable backend arch
 ---
 
 ## Features
+### Regisztration
+<details>
+<summary><b> Controllers & Methods</b></summary>
 
+* `UserController.cs`
+  * `GetUserById()`
+  * `CreateUser()`
+</details>
 
+<details>
+<summary><b> Data</b></summary>
 
----
+* `HomeBankingDbContext.cs`
+
+</details>
+
+<details>
+<summary><b> Models</b></summary>
+
+* `Account.cs`
+* `Email.cs`
+* `OfficialDocument.cs`
+* `Phone.cs`
+* `ResidentialAddress.cs`
+* `User.cs`
+</details>
+
+<details>
+<summary><b> Services & DTOs</b></summary>
+
+* `PasswordHasher.cs`
+* `TwooFA.cs`
+* `DTOs/RegistrationDTO.cs`
+</details>
+
+### Login
+<details>
+<summary><b> Controllers & Methods</b></summary>
+
+* `UserController.cs`
+  * `GetQrCode()`
+  * `Login()`
+</details>
+
+<details>
+<summary><b> Data</b></summary>
+
+* `HomeBankingDbContext.cs`
+
+</details>
+
+<details>
+<summary><b> Models</b></summary>
+
+* `Account.cs`
+* `Email.cs`
+* `User.cs`
+</details>
+
+<details>
+<summary><b> Services & DTOs</b></summary>
+
+* `TwooFA.cs`
+* `DTOs/LoginDTO.cs`
+</details>
+
 
 ## Installation & Setup
 
