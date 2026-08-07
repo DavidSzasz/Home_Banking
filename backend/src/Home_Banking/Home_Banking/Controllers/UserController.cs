@@ -1,5 +1,4 @@
-﻿using Microsoft.AspNetCore.Identity;
-using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Repository.Data;
 using Repository.Model;
@@ -16,12 +15,14 @@ namespace Home_Banking.Controllers
         private readonly HomeBankingDbContext _context;
         private readonly TwooFA _TwooFA;
         private readonly PasswordHasher _hash;
+        private readonly RegistrationReq _registrationReq;
 
-        public UserController(HomeBankingDbContext context, TwooFA twoFA, PasswordHasher hash)
+        public UserController(HomeBankingDbContext context, TwooFA twoFA, PasswordHasher hash, RegistrationReq registrationReq)
         {
             _context = context;
             _TwooFA = twoFA;
             _hash = hash;
+            _registrationReq = registrationReq;
         }
 
         //Get User by Id
@@ -38,7 +39,7 @@ namespace Home_Banking.Controllers
 
         //Create User
         [HttpPost("registration")]
-        public async Task<ActionResult<User>> CreateUser([FromBody] RegisterDTO registration)
+        public async Task<ActionResult<User>> CreateUser([FromBody] RegistrationDTO registration)
         {
             if(registration == null)
             {
@@ -51,21 +52,67 @@ namespace Home_Banking.Controllers
                 return BadRequest(new { message = "Username is already taken." });
             }
 
-            var createNewUser = new User
+            //User validation
+            if (!_registrationReq.IsValidUsername(registration.Username))
+                return BadRequest(new { message = "The username is not valid." });
+            if (!_registrationReq.IsValidPassword(registration.Password))
+                return BadRequest(new { message = "The password is not valid." });
+            if (!_registrationReq.IsValidFullname(registration.Fullname))
+                return BadRequest(new { message = "The Fullname is not valid." });
+            if (!_registrationReq.IsValidBirthDate(registration.BirthDate))
+                return BadRequest(new { message = "The birth date is not valid." });
+            if (!_registrationReq.IsValidBirthAddress(registration.BirthAddress))
+                return BadRequest(new { message = "The birth address is not valid." });
+            if (!_registrationReq.IsValidNationality(registration.Nationality))
+                return BadRequest(new { message = "The nationality is not valid." });
+            if (!_registrationReq.IsValidMothername(registration.Mothername))
+                return BadRequest(new { message = "The mothername is not valid." });
+
+            //Email validation
+            if (!_registrationReq.IsValidEmail(registration.EmailAddress))
+                return BadRequest(new { message = "The email is not valid." });
+
+            var NewUser = new User
             {
                 Username = registration.Username,
                 PasswordHash = _hash.Hash(registration.Password),
                 TwoFactorSecret = _TwooFA.GenerateBase32SecretKey(),
-                FullName = registration.FullName,
+                FullName = registration.Fullname,
                 BirthDate = registration.BirthDate,
                 BirthAddress = registration.BirthAddress,
                 Nationality = registration.Nationality,
-                MotherName = registration.MotherName
+                MotherName = registration.Mothername
             };
 
-            _context.User.Add(createNewUser);
+            _context.User.Add(NewUser);
             await _context.SaveChangesAsync();
-            return CreatedAtAction(nameof(GetUserById), new {id = createNewUser.Id}, createNewUser);
+
+            var NewEmail = new Email
+            {
+                EmailAddress = registration.EmailAddress,
+                UserId = NewUser.Id
+            };
+
+            _context.Email.Add(NewEmail);
+            await _context.SaveChangesAsync();
+
+            var NewOfficialDocument = new OfficialDocument
+            {
+
+            };
+
+
+            var NewPhone = new Phone
+            {
+
+            };
+
+            var NewResidentialAddress = new ResidentialAddress
+            {
+
+            };
+
+            return CreatedAtAction(nameof(GetUserById), new {id = NewUser.Id}, NewUser);
         }
 
         //Get QR code

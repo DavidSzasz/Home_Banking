@@ -9,13 +9,15 @@ Accept: application/json
 POST {{roote}}/user/registration
 Content-type: application/json
 {
-  "Username" : "Test_2_username",
-  "Password" : "my1.password",
-  "FullName" : "Second Test",
-  "BirthDate" : "2003-10-02",
-  "BirthAddress" : "Szeged",
+  "Username" : "Test_5_username",
+  "Password" : "My2.password",
+  "FullName" : "Fifth Test",
+  "BirthDate" : "2002-11-14",
+  "BirthAddress" : "Baja",
   "Nationality": "Hungary",
-  "MotherName": "Mother Fullname"
+  "MotherName": "Mother Fullname",
+
+  "EmailAddress" : "fifthtest@gmail.com"
 }
 
 ### Get QR code for authentication
