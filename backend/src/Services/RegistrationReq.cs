@@ -199,5 +199,93 @@ namespace Services
             return MailAddress.TryCreate(email, out _);
         }
 
+
+        //OfficialDocument validation
+        public bool IsValidIdentityCard(string number)
+        {
+            if (string.IsNullOrWhiteSpace(number))
+            {
+                return false;
+            }
+            string trimmed = number.Trim().ToUpper();
+
+            return Regex.IsMatch(trimmed, @"^\d{6}[A-Z]{2}$");
+        }
+
+        public bool IsValidPassportNumber(string number)
+        {
+            if (string.IsNullOrWhiteSpace(number))
+            {
+                return false;
+            }
+
+            string trimmed = number.Trim().ToUpper();
+
+            if (!Regex.IsMatch(trimmed, @"^[A-Z]{2}\d{8}$"))
+            {
+                return false;
+            }
+
+            int[] weights = { 7, 3, 1 };
+            int sum = 0;
+
+            for (int i = 0; i < 9; i++)
+            {
+                char c = trimmed[i];
+                int value = char.IsDigit(c) ? (c - '0') : (c - 'A' + 10);
+                sum += value * weights[i % 3];
+            }
+
+            int expectedCheckDigit = sum % 10;
+            int actualCheckDigit = trimmed[9] - '0';
+
+            return expectedCheckDigit == actualCheckDigit;
+        }
+
+        public bool IsValidAddressCardNumber(string number)
+        {
+            if (string.IsNullOrWhiteSpace(number))
+            {
+                return false;
+            }
+
+            string trimmed = number.Trim().ToUpper();
+
+            return Regex.IsMatch(trimmed, @"^\d{6}[A-Z]{2}$");
+        }
+
+        public bool IsValidTaxIdentNumber(string number, DateOnly BirthDate)
+        {
+            //1. number
+            if (string.IsNullOrWhiteSpace(number) || !Regex.IsMatch(number, @"^8\d{9}$"))
+            {
+                return false;
+            }
+
+            //2-6. number
+            DateOnly dateFrom = new DateOnly(1867, 1, 1);
+            int passedDays = BirthDate.DayNumber - dateFrom.DayNumber;
+
+            if (!int.TryParse(number.Substring(1, 5), out int distance) || distance != passedDays)
+            {
+                return false;
+            }
+
+            //1-9. number
+            int sum = 0;
+            for (int i = 0; i < 9; i++)
+            {
+                sum += (number[i] - '0') * (i + 1);
+            }
+
+            // 10. number
+            int checkDigit = sum % 11;
+            if (checkDigit == 10)
+            {
+                return false;
+            }
+            return (number[9] - '0') == checkDigit;
+        }
+
     }
 }

@@ -52,7 +52,7 @@ namespace Home_Banking.Controllers
                 return BadRequest(new { message = "Username is already taken." });
             }
 
-            //User validation
+            #region//User validation
             if (!_registrationReq.IsValidUsername(registration.Username))
                 return BadRequest(new { message = "The username is not valid." });
             if (!_registrationReq.IsValidPassword(registration.Password))
@@ -67,10 +67,7 @@ namespace Home_Banking.Controllers
                 return BadRequest(new { message = "The nationality is not valid." });
             if (!_registrationReq.IsValidMothername(registration.Mothername))
                 return BadRequest(new { message = "The mothername is not valid." });
-
-            //Email validation
-            if (!_registrationReq.IsValidEmail(registration.EmailAddress))
-                return BadRequest(new { message = "The email is not valid." });
+            #endregion
 
             var NewUser = new User
             {
@@ -84,8 +81,10 @@ namespace Home_Banking.Controllers
                 MotherName = registration.Mothername
             };
 
-            _context.User.Add(NewUser);
-            await _context.SaveChangesAsync();
+            #region//Email validation
+            if (!_registrationReq.IsValidEmail(registration.EmailAddress))
+                return BadRequest(new { message = "The email is not valid." });
+            #endregion
 
             var NewEmail = new Email
             {
@@ -93,13 +92,28 @@ namespace Home_Banking.Controllers
                 UserId = NewUser.Id
             };
 
-            _context.Email.Add(NewEmail);
-            await _context.SaveChangesAsync();
+            //The official Documents are overly confidential
+            #region//OfficialDocument validation
+            //if (!_registrationReq.IsValidIdentityCard(registration.IdentityCard))
+            //    return BadRequest(new { message = "The identity card is not valid." });
+            //if (!_registrationReq.IsValidPassportNumber(registration.IdentityCard))
+            //    return BadRequest(new { message = "The passport number is not valid." });
+            //if (!_registrationReq.IsValidAddressCardNumber(registration.AddressCard))
+            //    return BadRequest(new { message = "The address card number is not valid." });
+            //if (!_registrationReq.IsValidTaxIdentNumber(registration.TaxIdentificationNumber, NewUser.BirthDate))
+            //    return BadRequest(new { message = "The tax identification number is not valid." });
+            #endregion
 
+            /*
             var NewOfficialDocument = new OfficialDocument
             {
-
+                IdentityCard = registration.IdentityCard,
+                Passport = registration.Passport,
+                AddressCard = registration.AddressCard,
+                TaxIdentificationNumber = registration.TaxIdentificationNumber,
+                UserId = NewUser.Id
             };
+            */
 
 
             var NewPhone = new Phone
@@ -107,12 +121,26 @@ namespace Home_Banking.Controllers
 
             };
 
+
+
             var NewResidentialAddress = new ResidentialAddress
             {
 
             };
 
+            #region // Saving data into database
+            _context.User.Add(NewUser);
+            await _context.SaveChangesAsync();
+            _context.Email.Add(NewEmail);
+            await _context.SaveChangesAsync();
+            //_context.OfficialDocument.Add(NewOfficialDocument);
+            //await _context.SaveChangesAsync();
+            _context.Phone.Add(NewPhone);
+            await _context.SaveChangesAsync();
+            _context.ResidentialAddress.Add(NewResidentialAddress);
+            await _context.SaveChangesAsync();
             return CreatedAtAction(nameof(GetUserById), new {id = NewUser.Id}, NewUser);
+            #endregion
         }
 
         //Get QR code
